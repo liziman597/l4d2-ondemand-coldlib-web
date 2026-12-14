@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>L4D2 远程冷库控制台 - 登录</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #141416; color: #f2efe9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .box {
+    width: min(400px, 92vw); padding: 28px; border-radius: 14px;
+    background: #1e1e22; border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  h2 { margin: 0 0 8px 0; font-size: 18px; }
+  p { margin: 0 0 18px 0; font-size: 13px; color: #a19e95; line-height: 1.6; }
+  input {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.18); background: #121214; color: #fff;
+    font-size: 14px; margin-bottom: 14px;
+  }
+  button {
+    width: 100%; padding: 10px; border: none; border-radius: 8px;
+    background: #C96442; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  button:hover { background: #B55535; }
+  .guest-btn {
+    margin-top: 10px; background: transparent; color: #cfcbc2;
+    border: 1px solid rgba(255,255,255,0.2); font-weight: 500;
+  }
+  .guest-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .hint { margin: 14px 0 0 0; font-size: 11.5px; color: #7d7a73; line-height: 1.6; }
+  .err { color: #f87171; font-size: 13px; margin-bottom: 10px; display: none; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>L4D2 远程冷库管理台</h2>
+    <p>请输入服务器管理密码。没有密码可以点下面的「游客模式」只看已入库地图与服务器状态。</p>
+    <div class="err" id="err">密码错误，请重试</div>
+    <form id="f">
+      <input type="password" id="pw" placeholder="输入管理密码..." autofocus required />
+      <button type="submit" id="btn-login">登录控制台</button>
+    </form>
+    <button type="button" class="guest-btn" id="btn-guest">游客模式（只读）</button>
+    <p class="hint">游客模式只能查看已入库三方战役与服务器信息，不能收纳、删除、修改任何内容，也看不到操作日志。</p>
+  </div>
+  <script>
+    const errEl = document.getElementById("err");
+    const btnLogin = document.getElementById("btn-login");
+    const btnGuest = document.getElementById("btn-guest");
+
+    async function login(payload) {
+      const resp = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) return null;
+      try { return await resp.json(); } catch (e) { return { ok: true }; }
+    }
+
+    document.getElementById("f").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btnLogin.disabled = true;
+      const data = await login({ password: document.getElementById("pw").value });
+      btnLogin.disabled = false;
+      if (data) {
+        window.location.href = "/";
+      } else {
+        errEl.style.display = "block";
+      }
+    });
+
+    btnGuest.addEventListener("click", async () => {
+      btnGuest.disabled = true;
+      const data = await login({ guest: true });
+      if (data) {
+        window.location.href = "/guest";
+      } else {
+        btnGuest.disabled = false;
+        errEl.textContent = "游客模式暂时不可用";
+        errEl.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

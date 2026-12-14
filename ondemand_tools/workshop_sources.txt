@@ -1,0 +1,17 @@
+# ==============================================================================
+# L4D2 创意工坊三方图离线同步清单 (无需启动游戏)
+# ==============================================================================
+# 使用方法：
+# 1. 本工具会自动扫描你 Steam 本地 workshop 目录里已订阅的全部三方图并检测更新；
+# 2. 如果你想【不开游戏】直接新增第三方地图或整个合集，把链接或工坊 ID 粘贴在下面即可；
+# 3. 每行一个，支持：
+#    - 单个地图链接：https://steamcommunity.com/sharedfiles/filedetails/?id=121086524
+#    - 整个合集链接：https://steamcommunity.com/sharedfiles/filedetails/?id=你的合集ID
+#    - 纯数字工坊ID：121086524
+# 4. 以 # 开头的行为注释，保存后双击「一键同步工坊三方图.bat」即可自动下载并入库。
+# ==============================================================================
+
+# 示例（已注释，取消前面的 # 即可生效）：
+# https://steamcommunity.com/sharedfiles/filedetails/?id=121086524
+https://steamcommunity.com/sharedfiles/filedetails/?id=3712335840  # Dead Center 2025
+https://steamcommunity.com/sharedfiles/filedetails/?id=2498978864  # Yama (Finale Fixed)

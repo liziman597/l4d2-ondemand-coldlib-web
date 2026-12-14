@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L4D2 冷库 · 游客只读</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/overlay/overlay.css" />
+</head>
+<body data-guest="1">
+  <div class="guest-shell" id="guest-root">
+    <div class="guest-header">
+      <div class="guest-title">
+        <span>L4D2 冷库 · 游客只读</span>
+        <span class="guest-sub" id="guest-sub">加载中...</span>
+      </div>
+      <div class="guest-tabs">
+        <button type="button" class="guest-tab active" data-guest-view="cold">已入库三方战役</button>
+        <button type="button" class="guest-tab" data-guest-view="server">服务器信息</button>
+        <a class="guest-tab" href="/login" title="返回登录页">登录</a>
+      </div>
+    </div>
+    <div class="guest-body">
+      <div class="guest-pane active" id="guest-pane-cold">
+        <div class="cold-pane-host" id="guest-cold-host"></div>
+      </div>
+      <div class="guest-pane server-pane" id="guest-pane-server">
+        <div id="guest-server-host"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

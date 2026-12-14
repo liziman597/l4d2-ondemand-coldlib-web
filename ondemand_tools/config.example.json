@@ -1,0 +1,13 @@
+{
+  "left4dead2_dir": "/root/Steam/steamapps/common/Left 4 Dead 2 Dedicated Server/left4dead2",
+  "library_root": "/mnt/cold_library",
+  "min_free_gb": 3.0,
+  "auto_ingest_addons": true,
+  "ingest_settle_seconds": 60,
+  "ingest_scan_interval": 8.0,
+  "ingest_accept_archives": true,
+  "ingest_quarantine_invalid": true,
+  "server_query_host": "auto",
+  "server_query_port": 27013,
+  "srcds_screen_session": "l4d2"
+}

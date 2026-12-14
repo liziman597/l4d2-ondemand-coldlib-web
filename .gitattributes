@@ -1,0 +1,18 @@
+# 统一换行：源码与脚本用 LF，Windows 批处理用 CRLF，二进制不转换
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.py   text eol=lf
+*.js   text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.sp   text eol=lf
+*.inc  text eol=lf
+*.bat  text eol=crlf
+
+*.smx  binary
+*.vpk  binary
+*.png  binary
+*.jpg  binary

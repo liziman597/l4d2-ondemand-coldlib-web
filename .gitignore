@@ -1,0 +1,27 @@
+# ---- 运行时产生的私密/临时文件（绝对不要提交）----
+config.json
+.ui_prefs.json
+web_operations.log
+.remote_subscriptions.json
+_manual_workshop_ids.json
+_manual_workshop_titles.json
+
+# 冷库与地图数据（体积大且属于部署环境）
+_cold_library/
+*.vpk
+
+# 测试临时环境
+.tmp_tests/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp

@@ -1,0 +1,34 @@
+l4d2-ondemand-web — Linux Web console for the L4D2 on-demand cold map library
+Copyright (C) 2026 the l4d2-ondemand-web contributors
+Based on CHN-WolF/l4d2_ondemand_maps (see NOTICE.md)
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+--------------------------------------------------------------------------------
+附加说明 / Additional notes
+--------------------------------------------------------------------------------
+
+1. 完整许可证文本
+   本文件是 GPL-3.0 的标准"如何应用"声明。完整条文请见
+   https://www.gnu.org/licenses/gpl-3.0.txt
+   （在 GitHub 仓库页面点击 "Add license" → "GNU General Public License v3.0"
+   即可自动放入完整条文并生成 LICENSE 徽标。）
+
+2. 分发义务
+   本仓库包含 SourceMod 插件（GPL-3.0 生态）。再分发编译产物 `.smx` 时，
+   必须同时提供对应的 `.sp` 源码；本仓库已将两者放在一起
+   （`addons/sourcemod/scripting/` 与 `addons/sourcemod/plugins/`）。
+
+3. 组件来源与第三方署名
+   见 NOTICE.md。

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L4D2 On-Demand Map Library</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Brand Header (Custom Frameless Bar) -->
+    <header class="app-header" id="app-header">
+      <div class="header-brand" id="drag-brand">
+        <div class="brand-title-row">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </span>
+          <h1 class="brand-title" data-i18n="title">L4D2 三方图按需加载 / 创意工坊订阅管理</h1>
+        </div>
+        <p class="brand-subtitle" data-i18n="subtitle">Steam 扫码/多账号切换 · 工坊浏览预览与下载 · 客户端只读 · 零空间软连接图库</p>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Views">
+        <button type="button" class="nav-tab active" id="tab-manager" data-view="manager">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <span data-i18n="nav_manager">订阅与按需管理</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-workshop" data-view="workshop">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span data-i18n="nav_workshop">创意工坊浏览</span>
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="status-badge" id="status-badge">
+          <span class="dot"></span>
+          <span id="status-badge-text" data-i18n="badge_idle">就绪</span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" class="seg-btn active" id="lang-zh" data-lang="zh">中文</button>
+          <button type="button" class="seg-btn" id="lang-en" data-lang="en">EN</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Theme">
+          <button type="button" class="seg-btn active" id="theme-light" data-theme-btn="light" title="Warm Alabaster">☀</button>
+          <button type="button" class="seg-btn" id="theme-dark" data-theme-btn="dark" title="Obsidian Studio">☾</button>
+        </div>
+
+        <div class="win-controls">
+          <button type="button" class="win-btn" id="btn-win-min" title="Minimize">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="2" y1="6" x2="10" y2="6"></line>
+            </svg>
+          </button>
+          <button type="button" class="win-btn" id="btn-win-max" title="Maximize">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" id="icon-max">
+              <rect x="2" y="2" width="8" height="8" rx="1.2"></rect>
+            </svg>
+          </button>
+          <button type="button" class="win-btn close" id="btn-win-close" title="Close">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <line x1="2.5" y1="2.5" x2="9.5" y2="9.5"></line>
+              <line x1="9.5" y1="2.5" x2="2.5" y2="9.5"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         VIEW 1: Subscription & On-Demand Manager
+         ==================================================================== -->
+    <main class="view-pane" id="view-manager">
+      <!-- Card 1: Environment Paths, Account & Action Hub -->
+      <section class="card card-hub">
+        <div class="paths-grid">
+          <div class="path-field">
+            <label class="path-label" for="inp-srv" data-i18n="lbl_srv">服务端目录</label>
+            <div class="path-input-wrap">
+              <span class="path-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </span>
+              <input id="inp-srv" class="path-input mono" type="text" data-i18n-ph="ph_srv" placeholder="选择 L4D2 服务端 left4dead2 目录..." />
+              <button type="button" class="btn-browse-inline" data-browse="srv" data-i18n="btn_browse">浏览</button>
+            </div>
+          </div>
+
+          <div class="path-field">
+            <label class="path-label" for="inp-client" data-i18n="lbl_client">客户端目录</label>
+            <div class="path-input-wrap">
+              <span class="path-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </span>
+              <input id="inp-client" class="path-input mono" type="text" data-i18n-ph="ph_client" placeholder="选择客户端 left4dead2 目录..." />
+              <button type="button" class="btn-browse-inline" data-browse="client" data-i18n="btn_browse">浏览</button>
+            </div>
+          </div>
+
+          <div class="path-field">
+            <label class="path-label" for="inp-lib" data-i18n="lbl_lib">按需地图库</label>
+            <div class="path-input-wrap">
+              <span class="path-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+              </span>
+              <input id="inp-lib" class="path-input mono" type="text" data-i18n-ph="ph_lib" placeholder="选择按需软连接地图库目录..." />
+              <button type="button" class="btn-browse-inline" data-browse="lib" data-i18n="btn_browse">浏览</button>
+            </div>
+          </div>
+
+          <div class="path-field">
+            <label class="path-label" for="inp-steamcmd" data-i18n="lbl_steamcmd">SteamCMD 目录</label>
+            <div class="path-input-wrap">
+              <span class="path-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              </span>
+              <input id="inp-steamcmd" class="path-input mono" type="text" data-i18n-ph="ph_steamcmd" placeholder="可选：选择 steamcmd.exe 所在目录..." />
+              <button type="button" class="btn-browse-inline" data-browse="steamcmd" data-i18n="btn_browse">浏览</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hub-divider"></div>
+
+        <div class="account-mode-row">
+          <div class="account-group">
+            <span class="field-inline-label" data-i18n="lbl_acc">Steam 账号</span>
+            <div class="select-wrap">
+              <select id="sel-account" class="account-select"></select>
+              <span class="select-caret" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </div>
+            <button type="button" class="btn btn-sm btn-success-soft" id="btn-qr-login">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3"></path></svg>
+              <span data-i18n="btn_qr_login">扫码登录</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-danger-soft" id="btn-logout" data-i18n="btn_logout">退出/注销</button>
+          </div>
+
+          <div class="mode-pill" id="mode-pill">
+            <span class="dot"></span>
+            <span id="mode-pill-text" data-i18n="mode_full">未开启按需模式</span>
+          </div>
+        </div>
+
+        <div class="hub-divider"></div>
+
+        <div class="actions-stack">
+          <div class="action-row">
+            <div class="btn-group">
+              <button type="button" class="btn btn-accent-soft" id="btn-check">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                <span data-i18n="btn_check">读取订阅 / 检测更新</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-download">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span data-i18n="btn_download">下载 / 更新</span>
+              </button>
+              <button type="button" class="btn btn-neutral" id="btn-index" data-i18n="btn_index">重建索引</button>
+            </div>
+
+            <button type="button" class="btn btn-danger-soft" id="btn-stop" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+              <span data-i18n="btn_stop">中止任务</span>
+            </button>
+          </div>
+
+          <div class="action-row">
+            <div class="btn-group">
+              <div class="mode-btn-pair">
+                <button type="button" class="btn btn-success-soft" id="btn-enable" data-i18n="btn_enable">开启按需加载模式</button>
+                <button type="button" class="btn btn-ghost" id="btn-disable" data-i18n="btn_disable">关闭按需加载模式</button>
+              </div>
+              <button type="button" class="btn btn-neutral" id="btn-report">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <span data-i18n="btn_report">查看同步报告</span>
+              </button>
+            </div>
+
+            <div class="search-group">
+              <div class="search-input-wrap">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="inp-search" class="search-input" type="text" data-i18n-ph="search_ph" placeholder="关键词 / 工坊 ID / 链接..." />
+              </div>
+              <button type="button" class="btn btn-accent-soft" id="btn-search" data-i18n="btn_search">搜索创意工坊</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Subscription Checklist Table -->
+      <section class="card card-table">
+        <div class="table-toolbar">
+          <div class="table-title-group">
+            <h2 class="section-title" data-i18n="sub_title">Steam 创意工坊订阅列表</h2>
+            <div class="stats-pills tabular" id="stats-pills">
+              <span class="stat-chip"><span data-i18n="stat_total">共</span> <strong id="stat-total">0</strong></span>
+              <span class="stat-chip"><span data-i18n="stat_missing">未下载</span> <strong id="stat-missing">0</strong></span>
+              <span class="stat-chip warn"><span data-i18n="stat_update">可更新</span> <strong id="stat-update">0</strong></span>
+              <span class="stat-chip accent"><span data-i18n="stat_checked">已勾选</span> <strong id="stat-checked">0</strong></span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-neutral" id="btn-sel-all" data-i18n="btn_sel_all">全选</button>
+            <button type="button" class="btn btn-sm btn-accent-soft" id="btn-sel-pending" data-i18n="btn_sel_pending">仅选未下载/需更新</button>
+            <button type="button" class="btn btn-sm btn-neutral" id="btn-sel-none" data-i18n="btn_sel_none">取消全选</button>
+            <button type="button" class="btn btn-sm btn-danger-soft" id="btn-unsub-selected" data-i18n="btn_unsub_selected">取消订阅选中</button>
+            <button type="button" class="btn btn-sm btn-danger-soft" id="btn-del-manual" data-i18n="btn_del_manual">删除选中手动项</button>
+          </div>
+        </div>
+
+        <!-- Inline List Filter Bar -->
+        <div class="table-filterbar">
+          <div class="filter-left">
+            <div class="filter-search-wrap">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input id="inp-sub-filter" class="filter-input" type="text" data-i18n-ph="sub_filter_ph" placeholder="筛选地图名称或工坊 ID..." />
+              <button type="button" class="ws-clear-btn hidden" id="btn-clear-sub-filter" title="Clear">✕</button>
+            </div>
+
+            <div class="select-wrap">
+              <select id="sel-filter-status" class="filter-select">
+                <option value="all" data-i18n="flt_st_all">全部状态</option>
+                <option value="ok" data-i18n="flt_st_ok">已下载</option>
+                <option value="update" data-i18n="flt_st_update">可更新</option>
+                <option value="missing" data-i18n="flt_st_missing">未下载</option>
+                <option value="checked" data-i18n="flt_st_checked">已勾选</option>
+              </select>
+              <span class="select-caret" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </div>
+
+            <div class="select-wrap">
+              <select id="sel-filter-source" class="filter-select">
+                <option value="all" data-i18n="flt_src_all">全部来源</option>
+                <option value="client" data-i18n="flt_src_client">客户端工坊</option>
+                <option value="cache" data-i18n="flt_src_cache">离线缓存</option>
+                <option value="manual" data-i18n="flt_src_manual">手动添加</option>
+                <option value="sub_only" data-i18n="flt_src_sub">仅账号订阅</option>
+              </select>
+              <span class="select-caret" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="filter-right">
+            <span class="filter-match-hint tabular hidden" id="sub-filter-count"></span>
+            <button type="button" class="btn btn-sm btn-ghost hidden" id="btn-reset-sub-filter" data-i18n="ws_reset_filters">重置</button>
+          </div>
+        </div>
+
+        <div class="table-scroll" id="table-scroll">
+          <table class="data-table">
+            <colgroup>
+              <col style="width: 48px;" />
+              <col style="width: 46px;" />
+              <col style="width: 118px;" />
+              <col />
+              <col style="width: 94px;" />
+              <col style="width: 102px;" />
+              <col style="width: 122px;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="col-center" data-sort="idx"><span data-i18n="col_idx">#</span><span class="sort-ind" id="sort-idx"></span></th>
+                <th class="col-center" data-sort="chk"><span data-i18n="col_chk">选</span><span class="sort-ind" id="sort-chk"></span></th>
+                <th class="col-center" data-sort="wid"><span data-i18n="col_wid">工坊 ID</span><span class="sort-ind" id="sort-wid"></span></th>
+                <th data-sort="title"><span data-i18n="col_title">地图名称</span><span class="sort-ind" id="sort-title"></span></th>
+                <th class="col-right" data-sort="size"><span data-i18n="col_size">大小</span><span class="sort-ind" id="sort-size"></span></th>
+                <th class="col-center" data-sort="status"><span data-i18n="col_status">状态</span><span class="sort-ind" id="sort-status"></span></th>
+                <th class="col-center" data-sort="source"><span data-i18n="col_source">来源</span><span class="sort-ind" id="sort-source"></span></th>
+              </tr>
+            </thead>
+            <tbody id="sub-tbody"></tbody>
+          </table>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </div>
+            <div class="empty-title" id="empty-state-title" data-i18n="empty_title">暂无地图订阅数据</div>
+            <div class="empty-desc" id="empty-state-desc" data-i18n="empty_desc">点击上方「读取订阅 / 检测更新」加载账号订阅，或切换到「创意工坊浏览」搜索并添加地图</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3: Console Terminal Panel -->
+      <section class="card card-terminal" id="terminal-card">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-primary);"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            <span data-i18n="log_title">运行日志</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-copy-log" data-i18n="btn_copy_log">复制</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-log" data-i18n="btn_clear">清空日志</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-toggle-log" data-i18n="btn_collapse">折叠</button>
+          </div>
+        </div>
+        <div class="terminal-body-wrap">
+          <div class="terminal-output" id="terminal-output"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         VIEW 2: Full-Featured Steam Workshop Browser (Official + zhrradiant)
+         ==================================================================== -->
+    <main class="view-pane hidden" id="view-workshop">
+      <!-- Top Workshop Search & Action Bar -->
+      <section class="card ws-topbar">
+        <div class="ws-search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="ws-search-input" class="ws-search-input" type="text" data-i18n-ph="ws_search_ph" placeholder="搜索 Left 4 Dead 2 创意工坊（关键词 / 物品 ID / 链接）..." />
+          <button type="button" class="ws-clear-btn hidden" id="ws-clear-search" title="Clear">✕</button>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="ws-btn-go" data-i18n="ws_btn_search">搜索</button>
+          <button type="button" class="btn btn-success-soft hidden" id="ws-btn-batch-sub">
+            <span data-i18n="ws_batch_sub">订阅已选</span> (<span id="ws-sel-count-sub">0</span>)
+          </button>
+          <button type="button" class="btn btn-accent-soft hidden" id="ws-btn-batch-add">
+            <span data-i18n="ws_batch_add">加入手动列表</span> (<span id="ws-sel-count">0</span>)
+          </button>
+          <button type="button" class="btn btn-sm btn-accent-soft" id="ws-auth-pill" title="Steam Cloud Subscription Auth"></button>
+          <button type="button" class="btn btn-neutral" id="ws-btn-open-steam">
+            <span data-i18n="ws_open_steam">在 Steam 上查看</span> ↗
+          </button>
+        </div>
+      </section>
+
+      <!-- Left Filter Sidebar + Right Card Grid -->
+      <div class="ws-body">
+        <aside class="card ws-sidebar">
+          <div class="ws-sidebar-header">
+            <span class="section-title" style="font-size:12.5px;" data-i18n="ws_filters_title">筛选条件</span>
+            <button type="button" class="btn btn-sm btn-ghost" id="ws-btn-reset-filters" data-i18n="ws_reset_filters">重置</button>
+          </div>
+          <div class="ws-sidebar-scroll" id="ws-sidebar-scroll">
+            <!-- Options Block -->
+            <div class="ws-filter-section">
+              <div class="ws-filter-heading" style="cursor:default;">
+                <span data-i18n="ws_opt_title">选项</span>
+              </div>
+              <div class="ws-filter-list">
+                <label class="ws-check-item">
+                  <input type="checkbox" id="ws-opt-zh-tags" checked />
+                  <span data-i18n="ws_opt_zh_tags">标签中文化</span>
+                </label>
+                <label class="ws-check-item">
+                  <input type="checkbox" id="ws-opt-id-mode" />
+                  <span data-i18n="ws_opt_id_mode">物品 ID 搜索模式</span>
+                </label>
+                <label class="ws-check-item">
+                  <input type="checkbox" id="ws-opt-only-maps" checked />
+                  <span data-i18n="ws_opt_only_maps">仅看战役 / 地图</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="hub-divider"></div>
+
+            <!-- Dynamic L4D2 Official Tag Groups rendered by JS -->
+            <div id="ws-tag-groups-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </aside>
+
+        <section class="card ws-main">
+          <!-- Sort Tabs & Timeframe -->
+          <div class="ws-sort-bar">
+            <div class="ws-sort-tabs" id="ws-sort-tabs">
+              <button type="button" class="ws-sort-tab active" data-ws-sort="trend" data-i18n="ws_sort_trend">最热门</button>
+              <button type="button" class="ws-sort-tab" data-ws-sort="toprated" data-i18n="ws_sort_toprated">最高评分</button>
+              <button type="button" class="ws-sort-tab" data-ws-sort="totaluniquesubscribers" data-i18n="ws_sort_subs">最多订阅</button>
+              <button type="button" class="ws-sort-tab" data-ws-sort="lastupdated" data-i18n="ws_sort_updated">最新更新</button>
+              <button type="button" class="ws-sort-tab" data-ws-sort="mostrecent" data-i18n="ws_sort_recent">最新发布</button>
+            </div>
+
+            <div class="ws-sort-right">
+              <span class="stat-chip tabular" id="ws-total-chip">0</span>
+              <div class="select-wrap" id="ws-days-wrap">
+                <select id="ws-days-select" class="ws-days-select">
+                  <option value="1" data-i18n="ws_days_1">今天</option>
+                  <option value="7" selected data-i18n="ws_days_7">本周</option>
+                  <option value="90" data-i18n="ws_days_90">三个月</option>
+                  <option value="180" data-i18n="ws_days_180">六个月</option>
+                  <option value="365" data-i18n="ws_days_365">一年</option>
+                  <option value="-1" data-i18n="ws_days_all">全部时间</option>
+                </select>
+                <span class="select-caret" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cards Grid -->
+          <div class="ws-grid-scroll" id="ws-grid-scroll">
+            <div class="ws-grid" id="ws-grid"></div>
+            <div class="empty-state hidden" id="ws-empty">
+              <div class="empty-icon">🔍</div>
+              <div class="empty-title" id="ws-empty-title" data-i18n="search_empty">未搜索到匹配的 L4D2 创意工坊条目</div>
+              <div class="empty-desc" id="ws-empty-desc" data-i18n="ws_empty_desc">尝试更换关键词、放宽左侧标签筛选条件或调整时间范围</div>
+            </div>
+          </div>
+
+          <!-- Pagination -->
+          <div class="ws-pagination">
+            <button type="button" class="btn btn-sm btn-neutral" id="ws-prev-page" disabled>← <span data-i18n="ws_prev">上一页</span></button>
+            <div class="ws-page-jump tabular">
+              <span data-i18n="ws_page_lbl">页码</span>
+              <input type="text" class="ws-page-input" id="ws-page-input" value="1" />
+              <span>/ <strong id="ws-total-pages">1</strong></span>
+            </div>
+            <button type="button" class="btn btn-sm btn-neutral" id="ws-next-page" disabled><span data-i18n="ws_next">下一页</span> →</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: Steam QR Login -->
+  <div class="modal-overlay" id="modal-qr" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" data-i18n="qr_title">Steam 手机 App 扫码登录</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-qr">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-container">
+          <div style="font-size:12.5px;color:var(--text-secondary);" data-i18n="qr_hint">请使用手机 Steam App 扫描下方二维码确认登录</div>
+          <div class="qr-frame" id="qr-frame">
+            <div class="qr-spinner" id="qr-spinner"></div>
+            <img id="qr-img" class="hidden" alt="Steam QR Code" />
+          </div>
+          <div class="qr-status" id="qr-status" data-i18n="qr_loading">正在向 Steam 获取登录二维码...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-neutral" data-close-modal="modal-qr" data-i18n="btn_close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Workshop Item Rich Detail (Gallery + Video + Stats + BBCode) -->
+  <div class="modal-overlay" id="modal-ws-detail" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <h3 class="modal-title" id="ws-detail-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</h3>
+          <button type="button" class="stat-chip mono" id="ws-detail-wid-copy" style="cursor:pointer;" title="Click to copy ID"></button>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-ws-detail">✕</button>
+      </div>
+
+      <div class="modal-body" id="ws-detail-body">
+        <div id="ws-detail-loading" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 0;gap:12px;">
+          <div class="qr-spinner"></div>
+          <div style="color:var(--text-secondary);font-size:12.5px;" data-i18n="ws_detail_loading">正在加载创意工坊详情与高清媒体画廊...</div>
+        </div>
+
+        <div id="ws-detail-content" class="hidden">
+          <div class="ws-detail-top">
+            <!-- Left: Media Stage & Thumbnail Strip -->
+            <div class="ws-gallery-col">
+              <div class="ws-stage" id="ws-stage"></div>
+              <div class="ws-thumbs-strip" id="ws-thumbs-strip"></div>
+            </div>
+
+            <!-- Right: Metadata, Rating, Creator, Stats, Tags, Required Items -->
+            <div class="ws-meta-col">
+              <div class="ws-detail-rating-box">
+                <div class="ws-stars" id="ws-detail-stars"></div>
+                <span class="tabular" id="ws-detail-votes" style="font-size:12px;color:var(--text-secondary);font-weight:600;"></span>
+              </div>
+
+              <button type="button" class="btn btn-success-soft btn-subscribe-hero" id="ws-detail-btn-sub" data-i18n="ws_detail_sub">+ 订阅（同步至 Steam 账号）</button>
+
+              <div class="btn-group" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                <button type="button" class="btn btn-primary" id="ws-detail-btn-add" data-i18n="ws_detail_add">+ 添加到按需列表</button>
+                <button type="button" class="btn btn-accent-soft" id="ws-detail-btn-dl" data-i18n="ws_detail_dl">立即下载</button>
+              </div>
+              <button type="button" class="btn btn-neutral" id="ws-detail-btn-steam" style="width:100%;">
+                <span data-i18n="ws_open_steam_item">在 Steam 创意工坊查看原页</span> ↗
+              </button>
+
+              <div class="ws-creator-card">
+                <div class="ws-creator-avatar" id="ws-detail-avatar"></div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:11px;color:var(--text-muted);" data-i18n="ws_creator">创作者</div>
+                  <div id="ws-detail-author" style="font-size:13px;font-weight:650;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
+                </div>
+              </div>
+
+              <div class="ws-stats-grid tabular">
+                <div class="ws-stat-box">
+                  <div class="ws-stat-val mono" id="ws-stat-views">0</div>
+                  <div class="ws-stat-lbl" data-i18n="ws_stat_views">不重复访客</div>
+                </div>
+                <div class="ws-stat-box">
+                  <div class="ws-stat-val mono" id="ws-stat-subs">0</div>
+                  <div class="ws-stat-lbl" data-i18n="ws_stat_subs">当前订阅者</div>
+                </div>
+                <div class="ws-stat-box">
+                  <div class="ws-stat-val mono" id="ws-stat-favs">0</div>
+                  <div class="ws-stat-lbl" data-i18n="ws_stat_favs">当前收藏数</div>
+                </div>
+              </div>
+
+              <div class="ws-kv-grid">
+                <div>
+                  <div class="ws-kv-k" data-i18n="ws_kv_size">文件大小</div>
+                  <div class="ws-kv-v mono" id="ws-kv-size">-</div>
+                </div>
+                <div>
+                  <div class="ws-kv-k" data-i18n="ws_kv_created">发布于</div>
+                  <div class="ws-kv-v mono" id="ws-kv-created">-</div>
+                </div>
+                <div style="grid-column:span 2;">
+                  <div class="ws-kv-k" data-i18n="ws_kv_updated">最后更新</div>
+                  <div class="ws-kv-v mono" id="ws-kv-updated">-</div>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;" data-i18n="ws_tags_lbl">标签（点击可筛选）</div>
+                <div class="ws-tag-chips" id="ws-detail-tags"></div>
+              </div>
+
+              <div class="ws-req-box hidden" id="ws-detail-req-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <strong style="font-size:12px;color:var(--warn-text);" data-i18n="ws_req_items">必需物品 / 关联分卷</strong>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-success-soft" id="ws-btn-sub-req" data-i18n="ws_sub_all_req">全部订阅</button>
+                    <button type="button" class="btn btn-sm btn-accent-soft" id="ws-btn-add-req" data-i18n="ws_add_all_req">全部加入列表</button>
+                  </div>
+                </div>
+                <div class="ws-req-list" id="ws-detail-req-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom: Full BBCode Description -->
+          <div class="ws-detail-desc-wrap">
+            <h4 class="section-title" data-i18n="ws_desc_title">作品简介</h4>
+            <div class="ws-desc-content" id="ws-detail-desc"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div class="lightbox-overlay" id="modal-lightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightbox-close">✕</button>
+    <img class="lightbox-img" id="lightbox-img" alt="Preview" />
+  </div>
+
+  <!-- Modal 3: Sync Report Viewer -->
+  <div class="modal-overlay" id="modal-report" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" data-i18n="report_title">同步与战役分组报告</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-report">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre class="report-pre" id="report-content"></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-neutral" id="btn-report-open-ext" data-i18n="btn_open_external">用记事本打开</button>
+        <button type="button" class="btn btn-primary" data-close-modal="modal-report" data-i18n="btn_close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: High-Design Confirm Dialog -->
+  <div class="modal-overlay" id="modal-confirm" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirm-title">确认操作</h3>
+        <button type="button" class="modal-close" id="btn-confirm-x">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-neutral" id="btn-confirm-cancel" data-i18n="btn_cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-ok" data-i18n="btn_confirm">确认继续</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Subscribe Auth Required Prompt -->
+  <div class="modal-overlay" id="modal-sub-auth" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" data-i18n="sub_auth_title">需要 Steam 账号授权</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-sub-auth">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" data-i18n="sub_auth_desc">当前未在工具内扫码登录 Steam 账号，无法直接向 Steam 云端提交订阅请求。\n\n您可以立即使用手机 Steam App 扫码登录（登录成功后将自动完成订阅），或直接在本机 Steam 客户端中打开该创意工坊页面。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-neutral" id="btn-sub-open-client" data-i18n="sub_auth_client">在 Steam 客户端打开</button>
+        <button type="button" class="btn btn-primary" id="btn-sub-qr-now" data-i18n="sub_auth_qr">立即扫码登录并订阅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
